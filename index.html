@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+
+<body>
+  <button onclick="palette = generateRandomPalette(20);">New Palette</button>
+  <input type="file" id="imageInput" accept="image/*,video/*"><br>
+  <canvas id="outputCanvas"></canvas>
+  <script src="MediaEffectLib.js"></script>
+  <script>
+    function generateRandomPalette(numColors) {
+      const palette = [];
+      for (let i = 0; i < numColors; i++) {
+        const brightness = (i / (numColors - 1)) * 100;
+        const color = [
+          Math.floor(Math.random() * 256),
+          Math.floor(Math.random() * 256),
+          Math.floor(Math.random() * 256),
+        ];
+
+        const adjustedColor = color.map(component => {
+          const delta = brightness - 50;
+          return component + (delta * 2);
+        });
+
+        const finalColor = adjustedColor.map(component => {
+          if (component < 0) return 0;
+          if (component > 255) return 255;
+          return component;
+        });
+
+        palette.push(finalColor);
+      }
+      return palette;
+    }
+
+    var palette = generateRandomPalette(20);
+
+    function PixelEdit(pixel) {
+      let avg = (pixel.red + pixel.green + pixel.blue) / 3;
+      let brightness = Math.round((avg / 255) * (palette.length - 1));
+      return {
+        red: palette[brightness][0] * (avg / 255),
+        green: palette[brightness][1] * (avg / 255),
+        blue: palette[brightness][2] * (avg / 255),
+        alpha: pixel.alpha,
+      };
+    }
+
+    const imageInput = document.getElementById('imageInput');
+    imageInput.addEventListener('change', () => {processMedia(imageInput.files[0], document.getElementById("outputCanvas"), PixelEdit, (ctx)=>{ctx.filter="blur(4px)"});imageInput.remove()});
+  </script>
+</body>
+
+</html>
